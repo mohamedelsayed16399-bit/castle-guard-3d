@@ -2,9 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="description" content="حارس القلعة 3D — لعبة دفاع عربية ثلاثية الأبعاد تعمل في المتصفح.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07111f">
 <title>حارس القلعة 3D — النسخة الأسطورية</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:#07111f;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff;touch-action:manipulation}
@@ -1306,6 +1309,31 @@ window.__set=(k,v)=>{if(k=='wave')wave=v;else if(k=='wmax')WMAX=v;else if(k=='go
 window.__maxall=()=>{for(const t of towers){if(t.lv<4){const p=t.m.position.clone();scene.remove(t.m);t.lv=4;t.m=towerModel(t.type,4);t.m.position.copy(p);scene.add(t.m)}}};window.__hgo=()=>{heroTarget=hero.position.clone().add(new THREE.Vector3(4,0,4))};window.__chk=chkAch;window.__showAch=showAch;window.__xk=n=>{XST.kills+=n;window.__chk()};window.__startWave=startWave;window.__hero=()=>({pos:hero&&hero.position.toArray(),target:heroTarget&&heroTarget.toArray(),names:hero&&hero.userData.names,cur:hero&&hero.userData.cur,perk});window.__perk=offerPerk;window.__startAuto=()=>startWave(true);window.__lastEnd=()=>{inWave=false;lastEnd=performance.now()};window.__pvVis=()=>pvRing.visible;window.__pvShow=(x,y)=>pvShow({clientX:x,clientY:y});window.__dying=()=>dying.length;window.__heroObj=()=>hero;window.__hxp=n=>{heroGain(n);return heroXp+"/"+heroLv};window.__rcT=()=>{towers[0].rc=1;return 1};window.__sy=()=>towers.length?towers[0].m.scale.y:-1;window.__wg=()=>waveG.slice();window.__pushG=n=>{for(let i=1;i<=n;i++)waveG.push(i*i*30)};window.__pv=()=>$("pv").textContent;window.__sfxT=k=>{sfx(k);return "ok "+(AC&&AC.state)};window.__sellT=()=>{const tw=towers[0];if(!tw)return "none";openPop(tw);$("psl").click();return towers.length+"|"+$("undob").style.display};window.__undoT=()=>{$("undob").click();return towers.length+"|"+$("undob").style.display};window.__smoke=()=>({smokeN,has:!!castleP,puffs:puffs.length});window.__ep=()=>$("ep").textContent;window.__tk=()=>towers.map(t=>t.kills||0);window.__popT=()=>{openPop(towers[0]);return document.querySelector('#pop .pi').textContent};window.__upgT=()=>{const tw=towers[0];if(!tw)return "none";openPop(tw);$("pup").click();return tw.lv+"/"+(window.__rings||0)};window.__low=()=>({d:$("lowfx").style.display,lives,max:ST.lives});window.__parts=()=>parts.length;window.__perf=()=>({perfS,livesW,lives});window.__dusk=()=>({duskT,duskC,h:hemi.intensity,s:sun.intensity,c:sun.color.getHexString()});window.__floats=()=>floats.length;window.__estat=()=>$("est").textContent;window.__bbar=()=>({d:$("bbar").style.display,n:$("bbn").textContent,w:$("bbf").style.width});window.__combo=()=>({comboN,comboBest,op:$("combo").style.opacity,txt:$("combo").textContent,gold});window.__music=()=>({musicOn,mStep,ac:AC&&AC.state});window.__setStage2=i=>{endless=false;newGame(i)};window.__gems=n=>{const m=meta();m.gems+=n;saveMeta(m)};window.__bliz=n=>{bliz=n};window.__hz=()=>{hzT=0};window.__hzs=()=>({warn:hzWarn.length,bliz,dis:towers.map(t=>t.dis||0)});window.__setStage=i=>{endless=false;newGame(i)};window.__heal=healCast;window.__heal0=()=>{healCd=0};window.__upg=(i,lv)=>{const t=towers[i];if(t){scene.remove(t.m);t.lv=lv;t.m=towerModel(t.type,lv);t.m.position.copy(cellPos(t.c,t.r));scene.add(t.m)}};window.__chest=spawnChest;window.__chests=()=>chests.length;window.__chestc=()=>chests.map(k=>[k.c,k.r]);window.__stage=i=>{endless=false;newGame(i)};window.__hl=()=>({heroLv,heroXp});window.__spawn=(t)=>{spawnEnemy(t)};window.__gain=heroGain;window.__dmg=(t,a)=>{const e=enemies.find(x=>x.t==t&&!x.dead);if(e)damage(e,a)};window.__ult=ultimate;window.__mod=()=>mod;window.__light=()=>({h:hemi.intensity,s:sun.intensity});window.__tapxy=null;window.__cam=cam;window.__look=camLook;window.__base=camBase;
 window.__towers=()=>towers.map(t=>({type:t.type,lv:t.lv,c:t.c,r:t.r}));
 </script>
+
+<!-- muse-fix: localStorage export/import -->
+<div style="margin:12px;text-align:center">
+ <button onclick="museExportLS()">تصدير البيانات</button>
+ <label style="cursor:pointer">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
+</div>
+<script>
+function museExportLS(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
+function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){alert('ملف غير صالح');}};r.readAsText(f);}
+</script>
+
+<script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
+</script>
+<!-- زر تثبيت التطبيق (PWA) -->
+<button id="pwa-install-btn" hidden>تثبيت التطبيق</button>
+<div id="pwa-install-help" hidden>
+  <p><strong>تثبيت يدوي:</strong></p>
+  <ul>
+    <li>أندرويد (Chrome): قائمة ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+    <li>آيفون (Safari): زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</li>
+    <li>كمبيوتر (Chrome/Edge): أيقونة التثبيت في شريط العنوان ← «تثبيت».</li>
+  </ul>
+</div>
+<script src="./install.js" defer></script>
 </body>
 </html>
 
