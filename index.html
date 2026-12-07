@@ -63,12 +63,12 @@ canvas{display:block;position:fixed;inset:0;touch-action:none}
 .atoast{position:fixed;top:64px;left:50%;transform:translate(-50%,-30px);background:#0b1730ee;border:2px solid #fbbf24;color:#fde68a;padding:10px 22px;border-radius:30px;font-weight:900;z-index:99;opacity:0;transition:.4s;pointer-events:none}.atoast.on{opacity:1;transform:translate(-50%,0)}
 #achl{text-align:right;max-height:55vh;overflow:auto;direction:rtl;line-height:2;font-size:15px}
 .mini{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.btn.xs{padding:10px 18px;font-size:15px;background:linear-gradient(180deg,#334155,#1e293b);color:#fff;box-shadow:none}
+.btn.xs{padding:10px 18px;font-size:15px;background:linear-gradient(180deg,#334155,#1e293b);color:#fff;box-shadow:none;min-height:44px} /* SIM-FIX-6 (R6 item 11): tap targets >=44px @390 */
 .btn.xs.on{background:linear-gradient(180deg,#ef4444,#991b1b)}
 .shr{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(92vw,440px);background:#ffffff10;border:1px solid #ffffff22;border-radius:14px;padding:10px 14px;font-size:14px;text-align:right}
 #shop{background:#050b16fa;z-index:7}
 .shr b{display:block;color:#facc15;font-size:15px}
-.shr button{background:linear-gradient(180deg,#facc15,#d97706);border:0;border-radius:10px;padding:9px 14px;font-weight:800;font-family:inherit;cursor:pointer;min-width:84px}
+.shr button{background:linear-gradient(180deg,#facc15,#d97706);border:0;border-radius:10px;padding:9px 14px;font-weight:800;font-family:inherit;cursor:pointer;min-width:84px;min-height:44px} /* SIM-FIX-6 (R6 item 11): tap targets >=44px @390 */
 .shr button.dis{opacity:.4}
 #perk{z-index:8}
 .pk{display:flex;align-items:center;gap:12px;width:min(92vw,420px);background:linear-gradient(180deg,#1c2b42,#111b2b);border:2px solid #facc15;border-radius:16px;color:#fff;font-family:inherit;padding:12px 16px;font-size:15px;text-align:right;cursor:pointer;line-height:1.6}
@@ -1313,8 +1313,8 @@ window.__towers=()=>towers.map(t=>({type:t.type,lv:t.lv,c:t.c,r:t.r}));
 
 <!-- muse-fix: localStorage export/import -->
 <div style="margin:12px;text-align:center">
- <button onclick="museExportLS()">تصدير البيانات</button>
- <label style="cursor:pointer">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
+ <button class="btn xs" onclick="museExportLS()">تصدير البيانات</button>
+ <label class="btn xs" style="cursor:pointer">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
 </div>
 <script>
 function museExportLS(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
