@@ -142,6 +142,10 @@ import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 const $=id=>document.getElementById(id);
 const AR=n=>Math.round(n).toLocaleString("ar-EG",{useGrouping:false});
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+// SIM-FIX-11: blocked-storage guard — localStorage throws SecurityError when blocked;
+// degrade silently (defaults / no-op saves) instead of killing the boot.
+function __lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function __lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 // ---------- 3D assets (KayKit, CC0) ----------
 const ASSET_INDEX={"sk_minion": [0, 533680], "sk_rogue": [533680, 502444], "sk_warrior": [1036124, 584492], "sk_mage": [1620616, 539288], "knight": [2159904, 468636], "castle": [2628540, 446092], "towerA": [3074632, 173764], "towerB": [3248396, 197892], "catapult": [3446288, 217808], "windmill": [3664096, 213172], "smith": [3877268, 186524], "treeA": [4063792, 26892], "treeB": [4090684, 32264], "trees": [4122948, 64688], "rockA": [4187636, 24056], "rockB": [4211692, 24608], "mtA": [4236300, 42928], "mtC": [4279228, 56328], "cloud": [4335556, 42232], "cloud2": [4377788, 33260]};
 const A={};
@@ -416,20 +420,20 @@ function enemyModel(t){
 }
 // ---------- state ----------
 let gold,lives,wave,kills,dmgDealt,goldEarned,state="menu",enemies=[],towers=[],shots=[],parts=[],floats=[],queue=[],spT=0,inWave=false,speedMul=1,popTarget=null,msgT=0,buildType=null,ghost=null,ring,bossAlive=false,paused=false;
-let hzT=14,hzWarn=[],bliz=0,healCd=0,chests=[],heroXp=0,heroLv=1,mod=null,ultCd=0,ultMax=22,hero=null,heroTarget=null,heroCd=0,heroRing=null,perk={dmg:1,range:1,rate:1,gold:1,hero:1,got:[]},perkOpen=false,autoWave=localStorage.getItem("cg3d_auto")=="1",lowQ=localStorage.getItem("cg3d_lowq")=="1",heroHint=false;
+let hzT=14,hzWarn=[],bliz=0,healCd=0,chests=[],heroXp=0,heroLv=1,mod=null,ultCd=0,ultMax=22,hero=null,heroTarget=null,heroCd=0,heroRing=null,perk={dmg:1,range:1,rate:1,gold:1,hero:1,got:[]},perkOpen=false,autoWave=__lsGet("cg3d_auto")=="1",lowQ=__lsGet("cg3d_lowq")=="1",heroHint=false;
 let abMeteor={cd:0,max:26},abFreeze={cd:0,max:32};
 const V3=THREE.Vector3;
 const ACHS=[["k100","حارس","اقتل 100 عدو",x=>x.kills>=100],["k1000","مدافع شرس","اقتل 1000 عدو",x=>x.kills>=1000],["k5000","جحيم الأسوار","اقتل 5000 عدو",x=>x.kills>=5000],["w1","أول نصر","اكسب مرحلة",x=>x.wins>=1],["w5","صدّ الهجمات","اكسب 5 مرات",x=>x.wins>=5],["camp","أسطورة","خلّص الحملة",x=>x.camp],["s3","نجوم","3 نجوم في مرحلة",x=>x.star3>=1],["s15","جامع النجوم","10 نجوم إجمالي",x=>x.stars>=10],["e15","صمود","موجة 15 في اللانهائي",x=>x.endw>=15],["e30","لا ينكسر","موجة 30 في اللانهائي",x=>x.endw>=30],["hd","شجاع","اكسب في الصعب",x=>x.hardwin>=1],["r10","مثابر","10 جولات",x=>x.runs>=10],["st6","المدينة المسحورة","اكسب المرحلة ٦",x=>x.camp]  ,["k10000","أسطورة القلعة","اقتل 10000 عدو",x=>x.kills>=10000],["r50","محارب لا يتعب","العب 50 جولة",x=>x.runs>=50],["w10","قائد منتصر","اكسب 10 مراحل",x=>x.wins>=10]];
 let XST={kills:0,wins:0,runs:0,camp:false,star3:0,stars:0,endw:0,hardwin:0},XAH={};
 try{XST=Object.assign(XST,JSON.parse(localStorage.getItem("cg3d_stats")))}catch(e){}
 try{XAH=JSON.parse(localStorage.getItem("cg3d_ach"))||{}}catch(e){}
-function dchTick(){try{const d=JSON.parse(localStorage.getItem("cg3d_dch")||"null");if(!d||d.done)return;if(XST.kills-d.base>=d.goal){d.done=1;localStorage.setItem("cg3d_dch",JSON.stringify(d));const m=meta();m.gems+=10;saveMeta(m);const a=$("atoast");a.textContent="🎯 خلصت تحدي اليوم: +١٠ 💎";a.classList.add("on");setTimeout(()=>a.classList.remove("on"),3000);window.__dchd=1}}catch(e){}}
+function dchTick(){try{const d=JSON.parse(__lsGet("cg3d_dch")||"null");if(!d||d.done)return;if(XST.kills-d.base>=d.goal){d.done=1;__lsSet("cg3d_dch",JSON.stringify(d));const m=meta();m.gems+=10;saveMeta(m);const a=$("atoast");a.textContent="🎯 خلصت تحدي اليوم: +١٠ 💎";a.classList.add("on");setTimeout(()=>a.classList.remove("on"),3000);window.__dchd=1}}catch(e){}}
 function chkAch(){dchTick();try{localStorage.setItem("cg3d_stats",JSON.stringify(XST))}catch(e){}
  for(const a of ACHS)if(!XAH[a[0]]&&a[3](XST)){XAH[a[0]]=1;try{localStorage.setItem("cg3d_ach",JSON.stringify(XAH))}catch(e){}
   const t=$("atoast");t.textContent="🏅 إنجاز جديد: "+a[1];t.classList.add("on");clearTimeout(chkAch.t);chkAch.t=setTimeout(()=>t.classList.remove("on"),2600)}}
 function showAch(){$("achl").innerHTML=ACHS.map(a=>(XAH[a[0]]?"✅ ":"🔒 ")+"<b>"+a[1]+"</b> · "+a[2]).join("<br>");
  $("achs").textContent="قتلى "+XST.kills+" · جولات "+XST.runs+" · انتصارات "+XST.wins+" · أعلى موجة لانهائي "+XST.endw;$("ach").classList.add("on");$("achx").onclick=()=>$("ach").classList.remove("on")}
-let endless=false,hard=localStorage.getItem("cg3d_hard")=="1",combo=0,lastKill=-9,slowmo=0,DMGM=1;
+let endless=false,hard=__lsGet("cg3d_hard")=="1",combo=0,lastKill=-9,slowmo=0,DMGM=1;
 const EMO={ghostking:"👻",bat:"🦇",dragon:"🐉",wraith:"👻",grunt:"💀",runner:"💨",brute:"👹",pharaoh:"🏺",voidlord:"🌑",wisp:"✨",berserker:"😡",healer:"💚",shield:"🛡",flyer:"🦇",boss:"👑",titan:"🔥",splitter:"🧬",armored:"⚙",mini:"🐜"};
 function meta(){try{const m=JSON.parse(localStorage.getItem("cg3d_meta")||"null");if(m&&m.lv)return m}catch(e){}return{gems:0,lv:{gold:0,dmg:0,hp:0,abil:0,hero:0}}}
 function saveMeta(m){try{localStorage.setItem("cg3d_meta",JSON.stringify(m))}catch(e){}}
@@ -575,8 +579,8 @@ function hud(){
   const wq=waveComp(wave).length||1;
   $("wfill").style.width=(inWave?100*(1-total/Math.max(wq,1)):0)+"%";
 }
-function hs(){return JSON.parse(localStorage.getItem("cg3d_hs")||'{"wave":0,"kills":0}')}
-function saveHs(){const h=hs();if(wave>h.wave||(wave==h.wave&&kills>h.kills))localStorage.setItem("cg3d_hs",JSON.stringify({wave,kills}))}
+function hs(){return JSON.parse(__lsGet("cg3d_hs")||'{"wave":0,"kills":0}')}
+function saveHs(){const h=hs();if(wave>h.wave||(wave==h.wave&&kills>h.kills))__lsSet("cg3d_hs",JSON.stringify({wave,kills}))}
 // ---------- bottom bar ----------
 function cdLeft(a){return Math.max(0,a.cd)}
 const TIPS=["💡 حط أبراج مختلفة جنب بعض: كل نوع بيدّي +٨٪ تحالف","💡 برج الجليد + المدفع = مجموعة بطيئة وبتتفجر","💡 السم بيحرق الأعداء المدرّعين من غير ما الدرع يقلل ضرره","💡 دوس على برج عشان تشوف خط أحمر لهدفه","💡 السهم الأخضر فوق البرج يعني تقدر تطوّره دلوقتي","💡 ندّي الموجة اللي بعدها بسرعة (يدوي) وخد بونص ذهب","💡 البطل بيتحرك لما تدوس على أرض فاضية","💡 الأعداء الطيّارة محتاجة رماة أو سم أو برق","💡 الكنوز على الأرض: دوس عليها تاخد ذهب","💡 زرار 🛡 الدرع بيمنع ٣ تسريبات، استخدمه قبل الموجة الصعبة","💡 موجة ملكية = ذهب ×٣، ابني فيها براحتك","💡 الحلقة الدهبية تحت البرج يعني وصل لأقصى مستوى","💡 الحلقة الحمرا حوالين القلعة يعني القلوب قربت تخلص","💡 بعد الموجة بسرعة تاخد بونص ذهب، دوس ابدأ بدري"];window.__tips=TIPS;
@@ -1160,7 +1164,7 @@ function newGame(si){
   abMeteor.cd=0;abFreeze.cd=0;buildType=null;closePop();for(const k of chests)scene.remove(k.m);chests=[];for(const h of hzWarn){scene.remove(h.rg);scene.remove(h.fl)}hzWarn=[];bliz=0;hzT=18;perk={dmg:1,range:1,rate:1,gold:1,hero:1,got:[]};heroXp=0;heroLv=1;mod=null;ultCd=6;healCd=20;$("modb").style.display="none";perkOpen=false;$("perk").classList.remove("on");spawnHero();if(!heroHint){heroHint=true;setTimeout(()=>bannerShow("🛡 البطل: دوس على أي مكان فاضي عشان تحرّكه",4200),3400)}
   $("end").classList.remove("on");$("start").classList.remove("on");$("pause").classList.remove("on");
   hud();mkBar();say(ST.ic+" "+ST.n+" 🏰",2500);
-  if(!localStorage.getItem("cg3d_tut")){try{localStorage.setItem("cg3d_tut","1")}catch(e){}
+  if(!__lsGet("cg3d_tut")){try{localStorage.setItem("cg3d_tut","1")}catch(e){}
     setTimeout(()=>bannerShow("1️⃣ اختار برج من تحت ودوس على أرض خضرا",3500),1200);setTimeout(()=>bannerShow("2️⃣ دوس 🌊 موجة عشان تبدأ، والأعداء يمشوا في الطريق",3500),5200);setTimeout(()=>bannerShow("3️⃣ دوس على البرج عشان تطوّره، وعلى فاضي عشان تحرّك البطل",3800),9200)}
   bannerShow(endless?"♾ لانهائي: "+ST.n:"المرحلة "+AR(stageIdx+1)+": "+ST.n+" ، "+AR(WMAX)+" موجة"+(hard?" 🔥":""),3200);
 }
@@ -1181,9 +1185,9 @@ function renderStages(){
   const t=c.s.reduce((a,b)=>a+b,0);
   $("stn").textContent="النجوم: "+AR(t)+" / "+AR(STAGES.length*3);
   const h=hs();$("hsline").textContent=h.wave?"أحسن نتيجة: موجة "+AR(h.wave)+" ☠ "+AR(h.kills):"";if(XST.kills>0)$("hsline").textContent+=(h.wave?"\n":"")+"☠ إجمالي القتلى: "+AR(XST.kills)+" · 🏆 انتصارات: "+AR(XST.wins);$("hsline").style.whiteSpace="pre-line";window.__hs2=$("hsline").textContent;
-{try{const day=new Date().toISOString().slice(0,10);let d=JSON.parse(localStorage.getItem("cg3d_dch")||"null");if(!d||d.day!==day){d={day,base:XST.kills,goal:150+50*(new Date().getDate()%5),done:0};localStorage.setItem("cg3d_dch",JSON.stringify(d))}
+{try{const day=new Date().toISOString().slice(0,10);let d=JSON.parse(__lsGet("cg3d_dch")||"null");if(!d||d.day!==day){d={day,base:XST.kills,goal:150+50*(new Date().getDate()%5),done:0};__lsSet("cg3d_dch",JSON.stringify(d))}
  const pr=Math.max(0,XST.kills-d.base);let t="🎯 تحدي اليوم: اقتل "+AR(d.goal)+" عدو ("+AR(Math.min(pr,d.goal))+"/"+AR(d.goal)+")";
- if(pr>=d.goal){if(!d.done){d.done=1;localStorage.setItem("cg3d_dch",JSON.stringify(d));const m=meta();m.gems+=10;saveMeta(m);setTimeout(()=>{const a=$("atoast");a.textContent="🎯 خلصت تحدي اليوم: +١٠ 💎";a.classList.add("on");setTimeout(()=>a.classList.remove("on"),3000)},600)}t+=" ✅"}
+ if(pr>=d.goal){if(!d.done){d.done=1;__lsSet("cg3d_dch",JSON.stringify(d));const m=meta();m.gems+=10;saveMeta(m);setTimeout(()=>{const a=$("atoast");a.textContent="🎯 خلصت تحدي اليوم: +١٠ 💎";a.classList.add("on");setTimeout(()=>a.classList.remove("on"),3000)},600)}t+=" ✅"}
  $("dch").textContent=t;window.__dch=t}catch(e){}}{const hr=new Date().getHours();const g=hr<5?"🌙 سهران يا ملك؟":hr<12?"☀ صباح الخير يا ملك":hr<17?"🌤 نهارك سعيد يا ملك":hr<21?"🌇 مساء الخير يا ملك":"🌙 ليلة سعيدة يا ملك";$("greet").textContent=g;window.__greet=g}
   $("go").textContent=c.u>0||c.s[0]?"كمّل الحملة ◀":"ابدأ اللعب";
 }
@@ -1206,7 +1210,7 @@ function gameOver(win){
   {let gems=win?(5+stageIdx*3+st*2):Math.floor(wave/2);if(endless)gems=Math.floor(wave*1.2);if(hard)gems=Math.ceil(gems*1.5);
    const m=meta();m.gems+=gems;saveMeta(m);$("ep").innerHTML+="<br>💎 +"+AR(gems)+" جوهرة"+(hard?" (صعب ×١.٥)":"");if(waveG.length>=2){const d=waveG.map((v,i)=>v-(i?waveG[i-1]:0)),mx=Math.max(...d,1);const bars=d.slice(-24).map(v=>'<i style="display:inline-block;width:9px;margin:0 1px;background:linear-gradient(#fde047,#f59e0b);border-radius:2px 2px 0 0;height:'+Math.max(3,Math.round(v/mx*38))+'px"></i>').join("");$("ep").innerHTML+='<br><small>💰 دهب كل موجة</small><div style="height:40px;display:flex;align-items:flex-end;justify-content:center;direction:ltr">'+bars+'</div>'}
 {let mv=null;for(const t of towers)if((t.kills||0)>0&&(!mv||t.kills>mv.kills))mv=t;if(mv)$("ep").innerHTML+="<br>🏆 أحسن برج: "+TW[mv.type].ic+" "+TW[mv.type].n+" ("+AR(mv.kills)+" قتلة)"}
-   if(endless){const b=+localStorage.getItem("cg3d_end")||0;if(wave>b){localStorage.setItem("cg3d_end",wave);$("ep").innerHTML+="<br>🏅 رقم قياسي جديد في اللانهائي!"}}}
+   if(endless){const b=+__lsGet("cg3d_end")||0;if(wave>b){__lsSet("cg3d_end",wave);$("ep").innerHTML+="<br>🏅 رقم قياسي جديد في اللانهائي!"}}}
   {const sc=win?(lives/ST.lives*.6+.4):(endless?Math.min(.85,wave/40):Math.min(.5,wave/Math.max(WMAX,1)*.5));const rk=sc>=.97?"S":sc>=.8?"A":sc>=.6?"B":sc>=.4?"C":"D";const col={S:"#fde047",A:"#4ade80",B:"#38bdf8",C:"#fb923c",D:"#f87171"}[rk];$("ep").innerHTML='<div style="font-size:44px;font-weight:900;color:'+col+';text-shadow:0 0 18px '+col+'">'+rk+'</div><small>الرتبة</small><br>'+$("ep").innerHTML;window.__rank=rk;if(!endless&&win){try{const R=JSON.parse(localStorage.getItem("cg3d_rk")||"{}"),o="DCBAS";if(!R[stageIdx]||o.indexOf(rk)>o.indexOf(R[stageIdx])){R[stageIdx]=rk;localStorage.setItem("cg3d_rk",JSON.stringify(R))}}catch(e){}}}
   chkAch();
   $("nxt").style.display=(win&&stageIdx<STAGES.length-1&&!endless)?"":"none";
@@ -1217,12 +1221,12 @@ $("achb").onclick=showAch;
 $("go").onclick=()=>{audio();endless=false;const c=camp();newGame(Math.min(c.u,STAGES.length-1))};
 $("endlessb").onclick=()=>{audio();endless=true;const c=camp();newGame(Math.min(c.u,STAGES.length-1))};
 function syncHard(){$("hardb").className="btn xs"+(hard?" on":"");$("hardb").textContent=hard?"🔥 صعب: شغال":"🔥 صعب"}
-$("hardb").onclick=()=>{hard=!hard;localStorage.setItem("cg3d_hard",hard?"1":"0");syncHard()};syncHard();
+$("hardb").onclick=()=>{hard=!hard;__lsSet("cg3d_hard",hard?"1":"0");syncHard()};syncHard();
 $("shopb").onclick=()=>{renderShop();$("shop").classList.add("on")};
 $("shback").onclick=()=>$("shop").classList.remove("on");
 $("again").onclick=()=>{audio();newGame(stageIdx)};
 $("nxt").onclick=()=>{audio();endless=false;newGame(Math.min(stageIdx+1,STAGES.length-1))};
-let musicOn=localStorage.getItem("cg3d_music")=="1",mStep=0;
+let musicOn=__lsGet("cg3d_music")=="1",mStep=0;
 const SCALE=[0,3,5,7,10,12,10,7],BASE=146.83;
 setInterval(()=>{if(!musicOn||muted||state!="play"||paused||!audio())return;
   const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type="triangle";
@@ -1233,9 +1237,9 @@ setInterval(()=>{if(!musicOn||muted||state!="play"||paused||!audio())return;
   mStep++},330);
 function syncOpts(){$("musb").textContent=musicOn?"🎵 موسيقى: شغالة":"🎵 موسيقى: مقفولة";$("musb").classList.toggle("on2",musicOn);$("autob").textContent=autoWave?"⏭ موجة أوتو: شغال":"⏭ موجة أوتو: مقفول";$("autob").classList.toggle("on2",autoWave);$("qualb").textContent=lowQ?"🎨 جودة: خفيفة":"🎨 جودة: عالية"}
 function applyQ(){renderer.setPixelRatio(lowQ?1:Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=!lowQ;sun.castShadow=!lowQ;scene.traverse(o=>{if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.needsUpdate=true)}});renderer.setSize(innerWidth,innerHeight)}
-$("musb").onclick=()=>{musicOn=!musicOn;localStorage.setItem("cg3d_music",musicOn?"1":"0");audio();syncOpts()};
-$("autob").onclick=()=>{autoWave=!autoWave;localStorage.setItem("cg3d_auto",autoWave?"1":"0");syncOpts()};
-$("qualb").onclick=()=>{lowQ=!lowQ;localStorage.setItem("cg3d_lowq",lowQ?"1":"0");applyQ();syncOpts()};
+$("musb").onclick=()=>{musicOn=!musicOn;__lsSet("cg3d_music",musicOn?"1":"0");audio();syncOpts()};
+$("autob").onclick=()=>{autoWave=!autoWave;__lsSet("cg3d_auto",autoWave?"1":"0");syncOpts()};
+$("qualb").onclick=()=>{lowQ=!lowQ;__lsSet("cg3d_lowq",lowQ?"1":"0");applyQ();syncOpts()};
 syncOpts();if(lowQ)applyQ();
 $("tomenu").onclick=toMenu;$("pmenu").onclick=toMenu;
 $("resume").onclick=()=>{paused=false;$("pause").classList.remove("on")};
@@ -1317,7 +1321,7 @@ window.__towers=()=>towers.map(t=>({type:t.type,lv:t.lv,c:t.c,r:t.r}));
  <label class="btn xs" style="cursor:pointer">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
 </div>
 <script>
-function museExportLS(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
+function museExportLS(){try{var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}catch(e){}}
 function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){alert('ملف غير صالح');}};r.readAsText(f);}
 </script>
 

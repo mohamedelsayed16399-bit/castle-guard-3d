@@ -98,6 +98,10 @@ import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 const $=id=>document.getElementById(id);
 const AR=n=>Math.round(n).toLocaleString("ar-EG",{useGrouping:false});
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+// SIM-FIX-11: blocked-storage guard — localStorage throws SecurityError when blocked;
+// degrade silently (defaults / no-op saves) instead of killing the boot.
+function __lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function __lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 // ---------- 3D assets (KayKit, CC0) ----------
 const ASSET_INDEX={"sk_minion": [0, 533680], "sk_rogue": [533680, 502444], "sk_warrior": [1036124, 584492], "sk_mage": [1620616, 539288], "knight": [2159904, 468636], "castle": [2628540, 446092], "towerA": [3074632, 173764], "towerB": [3248396, 197892], "catapult": [3446288, 217808], "windmill": [3664096, 213172], "smith": [3877268, 186524], "treeA": [4063792, 26892], "treeB": [4090684, 32264], "trees": [4122948, 64688], "rockA": [4187636, 24056], "rockB": [4211692, 24608], "mtA": [4236300, 42928], "mtC": [4279228, 56328], "cloud": [4335556, 42232], "cloud2": [4377788, 33260]};
 const A={};
@@ -391,8 +395,8 @@ function hud(){
   const wq=waveComp(wave).length||1;
   $("wfill").style.width=(inWave?100*(1-total/Math.max(wq,1)):0)+"%";
 }
-function hs(){return JSON.parse(localStorage.getItem("cg3d_hs")||'{"wave":0,"kills":0}')}
-function saveHs(){const h=hs();if(wave>h.wave||(wave==h.wave&&kills>h.kills))localStorage.setItem("cg3d_hs",JSON.stringify({wave,kills}))}
+function hs(){return JSON.parse(__lsGet("cg3d_hs")||'{"wave":0,"kills":0}')}
+function saveHs(){const h=hs();if(wave>h.wave||(wave==h.wave&&kills>h.kills))__lsSet("cg3d_hs",JSON.stringify({wave,kills}))}
 // ---------- bottom bar ----------
 function cdLeft(a){return Math.max(0,a.cd)}
 function mkBar(){
