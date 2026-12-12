@@ -42,7 +42,7 @@ canvas{display:block;position:fixed;inset:0;touch-action:none}
 .ov{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 35%,#12233dcc,#050b16f2);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;z-index:6}
 .ov.on{display:flex}
 .ov h1{font-size:42px;margin:0;color:#facc15;text-shadow:0 4px 24px #f59e0b55}
-.ov p{margin:0;color:#cbd5e1;max-width:430px;line-height:1.9;font-size:15px}
+.ov p{margin:0;color:#e2e8f0;max-width:430px;line-height:1.9;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 .ov .st{display:flex;gap:18px;background:#ffffff10;border-radius:16px;padding:12px 20px;font-size:14px;line-height:1.8}
 .ov .st b{color:#facc15;display:block;font-size:20px}
 .btn{background:linear-gradient(180deg,#fde047,#f59e0b);color:#1c1917;border:0;border-radius:40px;padding:16px 48px;font-size:22px;font-weight:900;font-family:inherit;cursor:pointer;box-shadow:0 6px 24px #f59e0b66;transition:transform .1s}
@@ -54,7 +54,7 @@ canvas{display:block;position:fixed;inset:0;touch-action:none}
 .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(94vw,470px)}
 .sc{background:linear-gradient(180deg,#1c2b42,#111b2b);border:2px solid #ffffff22;border-radius:16px;color:#fff;font-family:inherit;padding:10px 2px 8px;font-size:12px;font-weight:800;line-height:1.5;cursor:pointer}
 .sc b{display:block;font-size:26px}
-.sc small{display:block;font-size:11px;color:#facc15;letter-spacing:1px;min-height:16px}
+.sc small{display:block;font-size:13px;color:#facc15;letter-spacing:1px;min-height:18px;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 .sc.lock{opacity:.4;filter:grayscale(1)}
 .sc.cur{border-color:#facc15;box-shadow:0 0 18px #facc1566}
 .btn.sm{padding:12px 30px;font-size:17px;background:linear-gradient(180deg,#334155,#1e293b);color:#fff;box-shadow:none}
@@ -107,7 +107,7 @@ canvas{display:block;position:fixed;inset:0;touch-action:none}
 <div class="ov on" id="load" style="z-index:9"><h1>🏰</h1><p id="ltxt">جاري تحميل المجسمات ثلاثية الأبعاد…</p></div>
 <div class="ov on" id="start">
   <h1>🏰 حارس القلعة</h1>
-  <p>حملة من ٨ مراحل، ٩ أبراج، بطل فارس بتحركه، ميزات كل ٥ موجات، تحديات عشوائية، وتحالف بين الأبراج. دوس على أرض خضرا وابني!</p>
+  <p>حملة من ٩ مراحل، ٩ أبراج، بطل فارس بتحركه، ميزات كل ٥ موجات، تحديات عشوائية، وتحالف بين الأبراج. دوس على أرض خضرا وابني!</p>
   <div class="sg" id="sg"></div>
   <div id="stn"></div>
   <p id="dch" style="font-size:14px;color:#86efac;margin:2px 0;font-weight:700"></p>
@@ -1222,7 +1222,7 @@ function renderStages(){
     g.appendChild(b);
   });
   const t=c.s.reduce((a,b)=>a+b,0);
-  $("stn").textContent="النجوم: "+AR(t)+" / "+AR(STAGES.length*3);
+  $("stn").textContent="النجوم: "+AR(t)+" من "+AR(STAGES.length*3);
   const h=hs();$("hsline").textContent=h.wave?"أحسن نتيجة: موجة "+AR(h.wave)+" ☠ "+AR(h.kills):"";if(XST.kills>0)$("hsline").textContent+=(h.wave?"\n":"")+"☠ إجمالي القتلى: "+AR(XST.kills)+" · 🏆 انتصارات: "+AR(XST.wins);$("hsline").style.whiteSpace="pre-line";window.__hs2=$("hsline").textContent;
 {try{const day=new Date().toISOString().slice(0,10);let d=JSON.parse(__lsGet("cg3d_dch")||"null");if(!d||d.day!==day){d={day,base:XST.kills,goal:150+50*(new Date().getDate()%5),done:0};__lsSet("cg3d_dch",JSON.stringify(d))}
  const pr=Math.max(0,XST.kills-d.base);let t="🎯 تحدي اليوم: اقتل "+AR(d.goal)+" عدو ("+AR(Math.min(pr,d.goal))+"/"+AR(d.goal)+")";
