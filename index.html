@@ -12,7 +12,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:#07111f;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff;touch-action:manipulation}
 canvas{display:block;position:fixed;inset:0;touch-action:none}
-#top{position:fixed;top:0;left:0;right:0;padding:8px 10px calc(8px);pointer-events:none;z-index:2}
+#top{position:fixed;top:0;left:0;right:0;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;pointer-events:none;z-index:2}
 #hud{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(180deg,#0e1b2fdd,#0e1b2f88);border:1px solid #ffffff22;border-radius:16px;padding:8px 14px;font-weight:800;font-size:16px;text-shadow:0 2px 6px #000;backdrop-filter:blur(6px)}
 #hud .it{display:flex;gap:4px;align-items:center;white-space:nowrap}
 #wbar{height:7px;margin-top:7px;background:#ffffff22;border-radius:99px;overflow:hidden}
@@ -39,8 +39,8 @@ canvas{display:block;position:fixed;inset:0;touch-action:none}
 #msg{position:fixed;top:20%;left:0;right:0;text-align:center;font-size:34px;font-weight:900;text-shadow:0 0 16px #000,0 2px 4px #000;pointer-events:none;opacity:0;transition:opacity .4s;z-index:3}
 #banner{position:fixed;top:56px;left:50%;transform:translateX(-50%) translateY(-300%);opacity:0;pointer-events:none;background:linear-gradient(90deg,#7f1d1d,#dc2626,#7f1d1d);padding:10px 26px;border-radius:99px;font-weight:900;font-size:17px;z-index:3;transition:transform .5s cubic-bezier(.2,1.4,.4,1),opacity .3s;box-shadow:0 6px 24px #000a;border:1px solid #fca5a5}
 #banner.on{transform:translateX(-50%) translateY(0);opacity:1}
-.ov{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 35%,#12233dcc,#050b16f2);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;z-index:6}
-.ov.on{display:flex}
+.ov{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 35%,#12233dcc,#050b16f2);display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;text-align:center;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));z-index:6;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ov.on{display:flex}.ov>:first-child{margin-top:auto}.ov>:last-child{margin-bottom:auto}
 .ov h1{font-size:42px;margin:0;color:#facc15;text-shadow:0 4px 24px #f59e0b55}
 .ov p{margin:0;color:#e2e8f0;max-width:430px;line-height:1.9;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 .ov .st{display:flex;gap:18px;background:#ffffff10;border-radius:16px;padding:12px 20px;font-size:14px;line-height:1.8}
@@ -62,7 +62,9 @@ canvas{display:block;position:fixed;inset:0;touch-action:none}
 #pv:not(:empty){display:inline-block;background:#0b1730d9;border:1px solid #fbbf2499;border-radius:14px;padding:3px 12px}#pv{margin-top:6px;font-size:15px;color:#e2e8f0;text-align:center;text-shadow:0 1px 4px #000;min-height:16px}
 .atoast{position:fixed;top:64px;left:50%;transform:translate(-50%,-30px);background:#0b1730ee;border:2px solid #fbbf24;color:#fde68a;padding:10px 22px;border-radius:30px;font-weight:900;z-index:99;opacity:0;transition:.4s;pointer-events:none}.atoast.on{opacity:1;transform:translate(-50%,0)}
 #achl{text-align:right;max-height:55vh;overflow:auto;direction:rtl;line-height:2;font-size:15px}
-.mini{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(94vw,470px)}
+.mini .btn{width:100%;padding-left:6px;padding-right:6px}
+.btn svg{vertical-align:-2px;margin-left:5px}
 .btn.xs{padding:10px 18px;font-size:15px;background:linear-gradient(180deg,#334155,#1e293b);color:#fff;box-shadow:none;min-height:44px} /* SIM-FIX-6 (R6 item 11): tap targets >=44px @390 */
 .btn.xs.on{background:linear-gradient(180deg,#ef4444,#991b1b)}
 .shr{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(92vw,440px);background:#ffffff10;border:1px solid #ffffff22;border-radius:14px;padding:10px 14px;font-size:14px;text-align:right}
@@ -86,6 +88,8 @@ canvas{display:block;position:fixed;inset:0;touch-action:none}
 #heal{position:fixed;right:10px;bottom:178px;width:62px;height:62px;border-radius:50%;border:3px solid #4ade80;background:radial-gradient(circle,#15803d,#14532d);color:#fff;font-family:inherit;font-weight:900;font-size:11px;line-height:1.2;z-index:3;display:none;box-shadow:0 0 14px #4ade8088;cursor:pointer}
 #heal b{display:block;font-size:22px}#shld{position:fixed;right:10px;bottom:250px;width:62px;height:62px;border-radius:50%;border:3px solid #a78bfa;background:radial-gradient(circle,#6d28d9,#4c1d95);color:#fff;font-family:inherit;font-weight:900;font-size:11px;line-height:1.2;z-index:3;display:none;box-shadow:0 0 14px #a78bfa88;cursor:pointer}#shld b{display:block;font-size:22px}#shld.cd{filter:grayscale(.9);opacity:.6;box-shadow:none}
 #heal.cd{filter:grayscale(.9);opacity:.6;box-shadow:none}
+@media (max-height:900px){.ov{gap:6px;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:calc(6px + env(safe-area-inset-bottom))}.ov h1{font-size:26px}.ov p{font-size:12.5px;line-height:1.55}#go{padding:10px 34px;font-size:18px}.btn.xs{padding:8px 10px;font-size:12.5px}.mini{gap:6px}#ver{display:none}#greet{font-size:13px}.sg{gap:6px}.sg>*{font-size:11px}#stn{font-size:16px;min-height:20px}}
+@media (max-width:380px){.ov h1{font-size:24px}.ov p{font-size:12px}}
 </style>
 </head>
 <body>
@@ -115,7 +119,7 @@ canvas{display:block;position:fixed;inset:0;touch-action:none}
   <p class="hs" id="hsline"></p>
   <p id="ver" style="font-size:11px;opacity:.6;margin:2px 0">🏰 حارس القلعة ثلاثي الأبعاد · تحديث ٨٥</p>
   <button class="btn" id="go">ابدأ اللعب</button>
-  <div class="mini"><button class="btn xs" id="endlessb">♾ لانهائي</button><button class="btn xs" id="hardb">🔥 صعب</button><button class="btn xs" id="shopb">💎 تحسينات</button><button class="btn xs" id="achb">🏅 إنجازات</button></div>
+  <div class="mini"><button class="btn xs" id="endlessb"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 8.5c2.2 0 3.2 3.5 5 3.5s2.8-3.5 5-3.5a3.5 3.5 0 0 1 0 7c-2.2 0-3.2-3.5-5-3.5s-2.8 3.5-5 3.5a3.5 3.5 0 0 1 0-7z"/></svg> لانهائي</button><button class="btn xs" id="hardb"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4 5.5 6 5.5 9.5a5.5 5.5 0 0 1-11 0c0-2 1-3.6 2.2-5.2.4 1.6 1.4 2.2 2.4 2.2.4-2.2-.2-4.4.9-6.5z"/></svg> صعب</button><button class="btn xs" id="shopb"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 6.5-7 11.5L5 9.5z"/><path d="M5 9.5h14"/></svg> تحسينات</button><button class="btn xs" id="achb"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="5.5"/><path d="M8.5 3l2 5M15.5 3l-2 5"/></svg> إنجازات</button></div>
 </div>
 <div class="ov" id="end">
   <h1 id="et"></h1>
@@ -1217,7 +1221,7 @@ function renderStages(){
   STAGES.forEach((S,i)=>{
     const b=document.createElement("button");const lock=i>c.u;
     b.className="sc"+(lock?" lock":"")+(i==Math.min(c.u,STAGES.length-1)?" cur":"");
-    b.innerHTML="<b>"+(lock?"🔒":S.ic)+"</b>"+AR(i+1)+"<small>"+(c.s[i]?"★".repeat(c.s[i])+"☆".repeat(3-c.s[i]):(lock?"":"☆☆☆"))+"</small>"+(bwGet()[i]&&!lock?"<small style=\"opacity:.8\">🌊"+AR(bwGet()[i])+"</small>":"")+(rkGet()[i]&&!lock?"<small style=\"font-weight:900;color:#fde047\">"+rkGet()[i]+"</small>":"");
+    b.innerHTML="<b>"+(lock?'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>':S.ic)+"</b>"+AR(i+1)+"<small>"+(c.s[i]?"★".repeat(c.s[i])+"☆".repeat(3-c.s[i]):(lock?"":"☆☆☆"))+"</small>"+(bwGet()[i]&&!lock?"<small style=\"opacity:.8\">🌊"+AR(bwGet()[i])+"</small>":"")+(rkGet()[i]&&!lock?"<small style=\"font-weight:900;color:#fde047\">"+rkGet()[i]+"</small>":"");
     b.onclick=()=>{if(lock)return;audio();endless=false;newGame(i)};
     g.appendChild(b);
   });
@@ -1380,4 +1384,3 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 <script src="./install.js" defer></script>
 </body>
 </html>
-
