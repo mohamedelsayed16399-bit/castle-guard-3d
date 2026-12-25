@@ -1,6 +1,6 @@
 // مسودة service worker محلية — دورة تطوير ثانية في حلقة 2026-11-30_1359 (مشتقة من قائمة ملفات المصدر الحقيقي، لم تُختبر بالتشغيل)
 // المشروع: castle-guard-3d | الكاش: castle-guard-3d-v2 | CORE من لقطة المصدر الحقيقي (sources/castle-guard-3d/) فقط
-const CACHE = 'castle-guard-3d-v11';
+const CACHE = 'castle-guard-3d-v12';
 const PREFIX = 'castle-guard-3d-';
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
 const CORE = ['./', './index.html', './m2a.js', './m2b.js', './m2c.js', './m2d.js', './m2e.js'];
@@ -12,7 +12,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   e.respondWith(
     fetch(req).then((res) => { const cp = res.clone(); caches.open(CACHE).then((c) => c.put(req, cp).catch(() => {})); return res; })
-      .catch(() => caches.match(req).then((m) => m || caches.match('./index.html')))
+      .catch(() => caches.match(req).then((m) => m || (req.mode === 'navigate' ? caches.match('./index.html') : new Response('offline', { status: 504, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }))))
   );
 });
 // offline fallback: عند فشل الشبكة يُقدَّم index.html من الكاش إن وُجد (offline)
